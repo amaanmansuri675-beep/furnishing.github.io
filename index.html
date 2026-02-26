@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amaan Furnishing Store</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#111;color:white}
+header{background:#000;padding:20px;text-align:center}
+h1{margin:0}
+
+.search{background:#222;padding:15px;text-align:center}
+input{padding:10px;width:80%;border-radius:5px;border:none}
+
+.products{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;padding:30px}
+
+.card{
+background:#1b1b1b;width:250px;padding:15px;border-radius:10px;
+text-align:center;box-shadow:0 0 15px rgba(255,255,255,.1)
+}
+.card img{width:100%;border-radius:10px}
+
+button{
+background:#ff4081;border:none;color:white;padding:10px;
+margin-top:10px;border-radius:5px;cursor:pointer
+}
+
+.cartIcon{
+position:fixed;top:20px;right:20px;background:#ff4081;
+padding:12px;border-radius:50%;cursor:pointer;font-size:18px
+}
+
+.cartPanel{
+position:fixed;right:-350px;top:0;height:100%;
+width:350px;background:#000;padding:20px;transition:.4s;
+overflow:auto
+}
+
+.whatsapp{
+position:fixed;bottom:20px;right:20px;background:#25D366;
+padding:15px;border-radius:50px;text-decoration:none;color:white
+}
+
+footer{text-align:center;padding:20px;background:#000}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Amaan Mansuri Furnishing</h1>
+<p>Luxury Home Decor E-Commerce Store</p>
+</header>
+
+<div class="search">
+<input type="text" placeholder="Search Products..." onkeyup="search(this.value)">
+</div>
+
+<div class="cartIcon" onclick="toggleCart()">🛒 <span id="count">0</span></div>
+
+<div class="cartPanel" id="cartPanel">
+<h2>Your Cart</h2>
+<ul id="cartItems"></ul>
+<h3>Total ₹<span id="total">0</span></h3>
+<button onclick="order()">Order on WhatsApp</button>
+</div>
+
+<section class="products" id="products"></section>
+
+<a class="whatsapp" href="https://wa.me/918949101077">💬</a>
+
+<footer>
+<p>Call: 8949101077</p>
+<p>© 2026 Amaan Furnishing</p>
+</footer>
+
+<script>
+let products=[
+{name:"Sofa Set",price:25000,img:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc"},
+{name:"Mattress",price:12000,img:"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85"},
+{name:"Curtains",price:3500,img:"https://images.unsplash.com/photo-1615873968403-89e068629265"},
+{name:"Wallpaper",price:2000,img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2"}
+];
+
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+
+function renderProducts(list=products){
+let html="";
+list.forEach(p=>{
+html+=`
+<div class="card">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>₹${p.price}</p>
+<button onclick="add('${p.name}',${p.price})">Add to Cart</button>
+</div>`;
+});
+document.getElementById("products").innerHTML=html;
+}
+renderProducts();
+
+function add(name,price){
+cart.push({name,price});
+saveCart();
+}
+
+function saveCart(){
+localStorage.setItem("cart",JSON.stringify(cart));
+updateCart();
+}
+
+function updateCart(){
+let items="",total=0;
+cart.forEach((c,i)=>{
+total+=c.price;
+items+=`<li>${c.name} ₹${c.price} 
+<button onclick="remove(${i})">❌</button></li>`;
+});
+document.getElementById("cartItems").innerHTML=items;
+document.getElementById("total").innerText=total;
+document.getElementById("count").innerText=cart.length;
+}
+updateCart();
+
+function remove(i){
+cart.splice(i,1);
+saveCart();
+}
+
+function toggleCart(){
+let panel=document.getElementById("cartPanel");
+panel.style.right=panel.style.right=="0px"?"-350px":"0px";
+}
+
+function order(){
+let msg="Order Details:%0A";
+let total=0;
+cart.forEach(i=>{
+msg+=i.name+" ₹"+i.price+"%0A";
+total+=i.price;
+});
+msg+="Total ₹"+total;
+window.open("https://wa.me/918949101077?text="+msg);
+}
+
+function search(value){
+value=value.toLowerCase();
+renderProducts(products.filter(p=>p.name.toLowerCase().includes(value)));
+}
+</script>
+
+</body>
+</html>
